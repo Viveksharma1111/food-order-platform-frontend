@@ -1,4 +1,5 @@
 export type Role = "ADMIN" | "OPERATOR" | "CUSTOMER";
+export type StaffUserRole = Extract<Role, "ADMIN" | "OPERATOR">;
 
 export interface User {
   id: string;
@@ -9,6 +10,16 @@ export interface User {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface CreateUserInput {
+  name: string;
+  email: string;
+  password: string;
+  role: StaffUserRole;
+  active?: boolean;
+}
+
+export type UpdateUserInput = Partial<Pick<User, "name" | "active">> & { role?: StaffUserRole };
 
 export interface FoodSummary {
   id: string;
@@ -25,6 +36,13 @@ export interface Food extends FoodSummary {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface CreateFoodInput extends Pick<Food, "name" | "description" | "category" | "availability"> {
+  /** Exact decimal string accepted by the API; never convert to floating point. */
+  price: string;
+}
+
+export type UpdateFoodInput = Partial<CreateFoodInput>;
 
 export type CustomerFood = FoodSummary;
 

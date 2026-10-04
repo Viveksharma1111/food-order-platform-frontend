@@ -22,7 +22,7 @@ interface NavigationItem {
 
 const navigationItems: readonly NavigationItem[] = [
   { label: "Dashboard", to: "/dashboard", icon: DashboardOutlinedIcon, roles: ["ADMIN", "OPERATOR"] },
-  { label: "Orders", to: "/orders", icon: ReceiptLongOutlinedIcon, roles: ["ADMIN", "OPERATOR"] },
+  { label: "Orders · Coming soon", to: "/orders", icon: ReceiptLongOutlinedIcon, roles: ["ADMIN", "OPERATOR"] },
   { label: "Foods", to: "/foods", icon: FastfoodOutlinedIcon, roles: ["ADMIN", "OPERATOR"] },
   { label: "Users", to: "/users", icon: PeopleAltOutlinedIcon, roles: ["ADMIN"] },
 ];

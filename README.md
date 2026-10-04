@@ -18,7 +18,7 @@ cp .env.example .env
 npm run dev
 ```
 
-The backend documentation uses `http://localhost:5000/api/v1` as its local API URL; `.env.example` is set to that actual default. The original frontend setup note suggested port 3000, so change `VITE_API_BASE_URL` in `.env` if the backend is configured to use another port. Do not commit `.env`.
+The backend documentation's default API URL is `http://localhost:5000/api/v1`. On this Mac, macOS ControlCenter occupies port 5000, so the local backend runs on port 5001. This frontend's local `.env` uses `VITE_API_BASE_URL=http://localhost:5001/api/v1`; `.env` is a local-only override and must not be committed. Use the backend's configured port on other machines.
 
 ## Commands
 
@@ -42,9 +42,9 @@ src/
   types/        backend API contract types
 ```
 
-The API layer uses `VITE_API_BASE_URL`, stores only the bearer token in `sessionStorage`, and normalizes backend errors. Current identity is restored through `GET /auth/me`; credentials are sent to `POST /auth/login`. Backend role checks and data rules remain authoritative.
+The API layer uses `VITE_API_BASE_URL`, stores only the bearer token in `sessionStorage`, and normalizes backend errors. Login sends credentials to `POST /auth/login`; returning sessions restore identity through `GET /auth/me`. The staff workspace exposes Dashboard, Foods, and (ADMIN only) Users. ADMIN and OPERATOR can manage foods; only ADMIN can manage staff users. Frontend route checks improve UX; backend role checks and business rules remain authoritative.
 
-The backend contract was read from its API guide and OpenAPI specification. OpenAPI lives at `backend/docs/openapi.yaml` in the separate backend repository. Staff roles are `ADMIN` and `OPERATOR`; the UI exposes Users only to ADMIN. Customer access remains API-focused. The dashboard and feature routes are foundation placeholders and contain no fabricated operational statistics. Full login and CRUD flows are deferred to their approved phases.
+The backend contract was read from its API guide and OpenAPI specification. OpenAPI lives at `backend/docs/openapi.yaml` in the separate backend repository. The Dashboard provides role-aware shortcuts and reports that live metrics are not exposed by the API. Users supports staff listing, creation, detail, and name/role/active updates through `/users` and `/users/{id}`. Foods supports list, create, detail, update, availability changes, and soft archive through `/foods` routes. Food prices remain decimal strings in the UI and API requests. Orders is still a clearly marked placeholder for a later phase; it is not implemented here. Customer access remains API-focused.
 
 Order money types are strings to preserve exact decimals. Shared order status helpers use only `PLACED`, `PREPARING`, `COMPLETED`, and `CANCELLED`; the backend remains the authority for transition acceptance.
 

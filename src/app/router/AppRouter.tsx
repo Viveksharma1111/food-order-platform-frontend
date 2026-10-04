@@ -1,13 +1,15 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { LoadingState } from "../../components/feedback/LoadingState";
 import { AppShell } from "../../components/layout/AppShell";
-import { DashboardPage } from "../../features/dashboard/DashboardPage";
-import { FoodsPage } from "../../features/foods/FoodsPage";
-import { LoginPage } from "../../features/auth/LoginPage";
 import { OrdersPage } from "../../features/orders/OrdersPage";
-import { UsersPage } from "../../features/users/UsersPage";
 import { useAuth } from "../../hooks/useAuth";
 import type { Role } from "../../types/api";
+
+const LoginPage = lazy(() => import("../../features/auth/LoginPage").then((module) => ({ default: module.LoginPage })));
+const DashboardPage = lazy(() => import("../../features/dashboard/DashboardPage").then((module) => ({ default: module.DashboardPage })));
+const FoodsPage = lazy(() => import("../../features/foods/FoodsPage").then((module) => ({ default: module.FoodsPage })));
+const UsersPage = lazy(() => import("../../features/users/UsersPage").then((module) => ({ default: module.UsersPage })));
 
 function RequireAuthentication() {
   const { user, isLoading } = useAuth();
@@ -18,9 +20,12 @@ function RequireAuthentication() {
 }
 
 function GuestOnly() {
+  const location = useLocation();
   const { user, isLoading } = useAuth();
   if (isLoading) return <LoadingState label="Checking your session" />;
-  return user ? <Navigate to="/dashboard" replace /> : <LoginPage />;
+  const state = location.state;
+  const from = typeof state === "object" && state !== null && "from" in state && typeof state.from === "string" ? state.from : undefined;
+  return user ? <Navigate to={from?.startsWith("/") ? from : "/dashboard"} replace /> : <Suspense fallback={<LoadingState label="Loading sign in" />}><LoginPage /></Suspense>;
 }
 
 function RequireStaffRole({ allowedRoles }: { allowedRoles: readonly Role[] }) {
@@ -48,11 +53,11 @@ export function AppRouter() {
         <Route element={<RequireStaffRole allowedRoles={["ADMIN", "OPERATOR"]} />}>
           <Route element={<AppShell />}>
             <Route index element={<Navigate to="/dashboard" replace />} />
-            <Route path="dashboard" element={<DashboardPage />} />
+            <Route path="dashboard" element={<Suspense fallback={<LoadingState label="Loading dashboard" />}><DashboardPage /></Suspense>} />
             <Route path="orders" element={<OrdersPage />} />
-            <Route path="foods" element={<FoodsPage />} />
+            <Route path="foods" element={<Suspense fallback={<LoadingState label="Loading foods" />}><FoodsPage /></Suspense>} />
             <Route element={<RequireStaffRole allowedRoles={["ADMIN"]} />}>
-              <Route path="users" element={<UsersPage />} />
+              <Route path="users" element={<Suspense fallback={<LoadingState label="Loading users" />}><UsersPage /></Suspense>} />
             </Route>
           </Route>
         </Route>
